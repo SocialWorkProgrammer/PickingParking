@@ -66,7 +66,7 @@ pipeline {
                         # Docker Hub에서 최신 이미지 pull
                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF
                             docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}
-                            docker pull geunwook/flutter-frontend:latest
+                            docker pull geunwook/flutter:latest
 EOF
 
                         # Docker Compose 파일 전송
