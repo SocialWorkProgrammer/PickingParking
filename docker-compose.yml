@@ -1,0 +1,43 @@
+version: '3'
+
+services:
+  nginx:
+    container_name: nginx
+    image: nginx:latest
+    restart: on-failure
+    volumes:
+      - /home/ubuntu/conf/nginx.conf:/etc/nginx/nginx.conf
+      - /home/ubuntu/data/certbot/conf:/etc/letsencrypt
+      - /home/ubuntu/data/certbot/www:/var/www/certbot
+    ports:
+      - "80:80"
+      - "443:443"
+    networks:
+      - frontend
+    command: "/bin/sh -c 'nginx -g \"daemon off;\"'"
+
+  certbot:
+    container_name: certbot
+    image: certbot/certbot
+    restart: unless-stopped
+    volumes:
+      - /home/ubuntu/data/certbot/conf:/etc/letsencrypt
+      - /home/ubuntu/data/certbot/www:/var/www/certbot
+    depends_on:
+      - nginx
+    entrypoint: "/bin/sh -c 'while :; do sleep 6h & wait $$!; certbot renew; done'"
+  
+  frontend:
+    container_name: flutter
+    image: geunwook/flutter:latest
+#    env_file:
+#      - .env
+    ports:
+      - "58292:58292"
+    networks:
+      - frontend
+      - ssl
+
+networks:
+  ssl:
+  frontend:
