@@ -31,7 +31,8 @@ pipeline {
             steps {
                 script {
                     // git branch: 'master', credentialsId: CREDENTIALS_ID, url: GIT_REPO_URL
-                    git branch: 'develop', credentialsId: CREDENTIALS_ID, url: GIT_REPO_URL
+                    // git branch: 'develop', credentialsId: CREDENTIALS_ID, url: GIT_REPO_URL
+                    git branch: 'infra-test', credentialsId: CREDENTIALS_ID, url: GIT_REPO_URL
                 }
             }
         }
