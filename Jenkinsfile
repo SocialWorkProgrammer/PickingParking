@@ -1,4 +1,3 @@
-
 pipeline {
     agent any
 
@@ -45,14 +44,13 @@ pipeline {
             }
         }
 
-        // 4. Flutter Docker 이미지 빌드
-        stage('Build Flutter Docker Image') {
+        // 4. Docker Hub에서 Flutter 이미지 pull
+        stage('Pull Flutter Docker Image') {
             steps {
                 script {
-                    dir(FRONTEND_DIR) {
-                        // Dockerfile.prod 사용하여 Docker 이미지 빌드
-                        sh 'docker build -t geunwook/flutter:latest -f Dockerfile.prod .'
-                    }
+                    // Docker Hub에서 이미지 가져오기
+                    sh 'docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}'
+                    sh 'docker pull geunwook/flutter:latest'
                 }
             }
         }
@@ -64,20 +62,20 @@ pipeline {
                     sshagent([SSH_CREDENTIALS_ID]) {
                         sh '''
                         # Docker Hub에서 최신 이미지 pull
-                        ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF
+                        ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_1
                             docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}
                             docker pull geunwook/flutter:latest
-EOF
+EOF_1
 
                         # Docker Compose 파일 전송
                         scp -o StrictHostKeyChecking=no ${DOCKER_COMPOSE_FILE} ubuntu@${REMOTE_SERVER}:/home/ubuntu/S11P31A102
 
                         # 원격 서버에서 Docker Compose 실행
-                        ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF
+                        ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_2
                             cd /home/ubuntu/S11P31A102
                             docker-compose -f ${DOCKER_COMPOSE_FILE} down
                             docker-compose -f ${DOCKER_COMPOSE_FILE} up -d --build
-EOF
+EOF_2
                         '''
                     }
                 }
