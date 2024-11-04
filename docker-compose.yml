@@ -60,7 +60,7 @@ services:
     image: mysql:8
     environment:
       MYSQL_ROOT_PASSWORD: ssafy
-      MYSQL_DATABASE: whitebox
+      MYSQL_DATABASE: ilovessafy
     ports:
       - "3306:3306"
     volumes:
