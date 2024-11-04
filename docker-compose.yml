@@ -29,7 +29,7 @@ services:
   
   frontend:
     container_name: flutter
-    image: geunwook/flutter:latest
+    image: geunwook/flutter2:latest
 #    env_file:
 #      - .env
     ports:
