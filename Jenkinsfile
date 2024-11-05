@@ -4,7 +4,6 @@ pipeline {
     environment {
         SSH_CREDENTIALS_ID = "ssh"
         REMOTE_SERVER = "k11a102.p.ssafy.io"
-        FRONTEND_DIR = 'frontend'
         DOCKER_COMPOSE_FILE = 'docker-compose.yml'
         GIT_REPO_URL = 'https://lab.ssafy.com/s11-final/S11P31A102'
         CREDENTIALS_ID = 'jenkins'
@@ -29,34 +28,25 @@ pipeline {
         stage('Checkout') {
             steps {
                 script {
-                    // git branch: 'master', credentialsId: CREDENTIALS_ID, url: GIT_REPO_URL
-                    // git branch: 'develop', credentialsId: CREDENTIALS_ID, url: GIT_REPO_URL
                     git branch: 'infra-test', credentialsId: CREDENTIALS_ID, url: GIT_REPO_URL
                 }
             }
         }
 
-        // 3. 프론트엔드 디렉토리 확인
-        stage('List Frontend Directory') {
-            steps {
-                sh 'mkdir -p frontend'
-                sh 'ls -l frontend'
-            }
-        }
-
-        // 4. Docker Hub에서 Flutter 이미지 pull
+        // 3. Docker Hub에서 Flutter 이미지 pull
         stage('Pull Flutter Docker Image') {
             steps {
                 script {
                     // Docker Hub에서 이미지 가져오기
                     sh 'docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}'
                     sh 'docker pull geunwook/flutter2:latest'
+                    sh 'docker pull geunwook/backend:latest'
                 }
             }
         }
 
-        // 5. 원격 서버에 배포
-        stage('Deploy Flutter to Remote Server') {
+        // 4. 원격 서버에 배포
+        stage('Deploy to Remote Server') {
             steps {
                 script {
                     sshagent([SSH_CREDENTIALS_ID]) {
@@ -65,6 +55,7 @@ pipeline {
                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_1
                             docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}
                             docker pull geunwook/flutter2:latest
+                            docker pull geunwook/backend:latest
 EOF_1
 
                         # Docker Compose 파일 전송
