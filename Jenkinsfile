@@ -142,7 +142,7 @@ pipeline {
             steps {
                 script {
                     sh 'docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}'
-                    sh 'docker pull geunwook/frontend:latest'
+                    sh 'docker pull geunwook/flutter2:latest'
                     sh 'docker pull geunwook/backend:latest'
                 }
             }
