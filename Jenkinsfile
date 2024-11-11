@@ -521,6 +521,7 @@ pipeline {
 
                     // 백엔드 디렉토리로 이동하여 Gradle 빌드 실행
                     dir('/home/ubuntu/S11P31A102/backend') {
+                        sh 'ls -l'
                         sh 'chmod +x gradlew'
                         sh './gradlew build'  // 이제 JAVA_HOME이 설정되어 있어야 함
                     }
