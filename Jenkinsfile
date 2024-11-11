@@ -489,82 +489,69 @@
 // }
 
 pipeline {
-    // Jenkins가 실행될 에이전트 정의
-    agent any  
+    agent any
 
     tools {
-        jdk ("jdk21")  // JDK 21 사용
+        jdk("jdk21")
     }
 
     environment {
-        SSH_CREDENTIALS_ID = "ssh"  // SSH 로그인 자격 증명 ID
-        REMOTE_SERVER = "k11a102.p.ssafy.io"  // 원격 서버 주소
-        FRONTEND_DIR = 'frontend'  // 프론트엔드 디렉토리
-        BACKEND_DIR = 'backend'  // 백엔드 디렉토리
-        DOCKER_COMPOSE_FILE = 'docker-compose.yml'  // Docker Compose 파일 경로
+        SSH_CREDENTIALS_ID = "ssh"
+        REMOTE_SERVER = "k11a102.p.ssafy.io"
+        FRONTEND_DIR = 'frontend'
+        BACKEND_DIR = 'backend'
+        DOCKER_COMPOSE_FILE = 'docker-compose.yml'
     }
 
     stages {
-        // 1. 현재 빌드가 진행 중인 브랜치 정보 출력
         stage('Print Branch Info') {
             steps {
                 script {
-                    echo "Current GIT_BRANCH: ${env.GIT_BRANCH}"
                     def branch = sh(script: "git rev-parse --abbrev-ref HEAD", returnStdout: true).trim()
+                    echo "Current GIT_BRANCH: ${env.GIT_BRANCH}"
                     echo "Current branch: ${branch}"
                     echo "REMOTE_SERVER: ${env.REMOTE_SERVER}"
-                    echo "BRANCH_NAME: ${env.BRANCH_NAME}"
+                    echo "BRANCH_NAME: ${branch}"
+                    env.BRANCH_NAME = branch
                 }
             }
         }
 
-        // 2. 코드 체크아웃
         stage('Checkout Code') {
             when {
                 expression { env.BRANCH_NAME == 'infra-test' }
             }
             steps {
                 script {
-                    git branch: 'infra-test', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
+                    git branch: 'infra_test', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
                 }
             }
         }
 
-        // 3. 디렉토리 리스트 출력
         stage('List Directory') {
             steps {
-                sh 'ls -l'  // Jenkins 워크스페이스 내 디렉토리 확인
-                sh 'ls -l /var/jenkins_home/workspace/pickingparking/frontend' // 프론트엔드 디렉토리 확인
-                sh 'ls -l /var/jenkins_home/workspace/pickingparking/backend'  // 백엔드 디렉토리 확인
+                sh 'ls -l'
+                sh 'ls -l /var/jenkins_home/workspace/pickingparking/frontend'
+                sh 'ls -l /var/jenkins_home/workspace/pickingparking/backend'
             }
         }
 
-        // 4. Docker 이미지 빌드
         stage('Build Docker Images') {
             when {
                 expression { env.BRANCH_NAME == 'infra-test' }
             }
             steps {
                 script {
-                    // 프론트엔드 Docker 이미지 빌드
                     sh 'docker build -t geunwook/frontend:latest /var/jenkins_home/workspace/pickingparking/frontend'
-
-                    // 백엔드 디렉토리로 이동하여 Gradle 빌드 실행
                     dir('/var/jenkins_home/workspace/pickingparking/backend') {
                         sh 'chmod +x gradlew'
                         sh './gradlew build'
                     }
-
-                    // 빌드된 파일 확인
-                    sh 'ls -l /var/jenkins_home/workspace/pickingparking/backend/build/libs/'
-
-                    // Docker 이미지 빌드
                     sh 'docker build -t geunwook/backend:latest /var/jenkins_home/workspace/pickingparking/backend'
                 }
             }
         }
 
-        // 5. 원격 서버에 배포
         stage('Deploy to Remote Server') {
             when {
                 expression { env.BRANCH_NAME == 'infra-test' }
@@ -573,19 +560,12 @@ pipeline {
                 script {
                     sshagent([SSH_CREDENTIALS_ID]) {
                         sh '''
-                        # 프론트엔드 이미지를 원격 서버로 전송하고 로드
                         docker save geunwook/frontend:latest | ssh -o StrictHostKeyChecking=no ${REMOTE_SERVER} 'docker load'
-
-                        # 백엔드 이미지를 원격 서버로 전송하고 로드
                         docker save geunwook/backend:latest | ssh -o StrictHostKeyChecking=no ${REMOTE_SERVER} 'docker load'
-
-                        # Docker Compose 파일을 원격 서버로 전송
-                        scp -o StrictHostKeyChecking=no ${DOCKER_COMPOSE_FILE} ${REMOTE_SERVER}:/home/ubuntu  
-
-                        # 원격 서버에서 Docker Compose로 컨테이너 실행
+                        scp -o StrictHostKeyChecking=no ${DOCKER_COMPOSE_FILE} ${REMOTE_SERVER}:/home/ubuntu
                         ssh -o StrictHostKeyChecking=no ${REMOTE_SERVER} << EOF
                             cd /home/ubuntu
-                            docker-compose -f ${DOCKER_COMPOSE_FILE} up -d  
+                            docker-compose -f ${DOCKER_COMPOSE_FILE} up -d
 EOF
                         '''
                     }
@@ -594,10 +574,9 @@ EOF
         }
     }
 
-    // 6. 작업 완료 후 워크스페이스 정리
     post {
         always {
-            cleanWs()  // 파이프라인 실행 후 워크스페이스 정리
+            cleanWs()
         }
     }
 }
