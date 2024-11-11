@@ -434,19 +434,16 @@ pipeline {
                     // Flutter Docker 이미지 풀
                     sh "docker pull geunwook/flutter2:latest"
 
-                    // Gradle 빌드 전에 JAVA_HOME을 설정하여 JDK 21 적용
-                    withEnv(["JAVA_HOME=${JAVA_HOME}"]) {
-                        sh '''
-                        cd backend
-                        if [ ! -f gradlew ]; then
-                            echo "gradlew 파일이 없습니다. Gradle Wrapper를 생성합니다."
-                            gradle wrapper
-                        fi
-                        chmod +x gradlew
-                        java -version  # Java 버전 확인
-                        ./gradlew clean build  # Gradle 빌드
-                        docker build -t geunwook/backend:latest .  # Backend Docker 이미지 빌드
-                        '''
+                              // 백엔드 디렉토리로 이동하여 Gradle 빌드 실행
+                    dir('/var/jenkins_home/workspace/a102/backend/pickingparking') {
+                        sh 'chmod +x gradlew'
+                        sh './gradlew build'
+                    }
+
+                    sh 'ls -l /var/jenkins_home/workspace/a102/backend/pickingparking/build/libs/'
+
+                    // Docker 이미지 빌드
+                    sh 'docker build -t backend:latest /var/jenkins_home/workspace/a102/backend/pickingparking'
                     }
 
                     // Docker 이미지 푸시
@@ -465,7 +462,8 @@ pipeline {
                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_1
                             docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}
                             docker pull geunwook/flutter2:latest
-                            docker pull geunwook/backend:latest
+                            docker save backend2:latest | ssh -o StrictHostKeyChecking=no ${REMOTE_SERVER} 'docker load'
+                            // docker pull geunwook/backend:latest
 EOF_1
 
                         // Docker Compose 파일을 원격 서버에 복사
