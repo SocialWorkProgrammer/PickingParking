@@ -518,9 +518,6 @@ pipeline {
         }
 
         stage('Checkout Code') {
-            when {
-                expression { env.BRANCH_NAME == 'infra-test' }
-            }
             steps {
                 script {
                     git branch: 'infra-test', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
