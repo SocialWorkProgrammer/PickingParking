@@ -228,7 +228,7 @@ pipeline {
                     sh 'docker pull geunwook/flutter2:latest'
                     // 백엔드 Docker 이미지 빌드
                     sh '''
-                    cd backend/whitebox
+                    cd backend
                     if [ ! -f gradlew ]; then
                         echo "gradlew file not found. Generating Gradle Wrapper."
                         gradle wrapper
