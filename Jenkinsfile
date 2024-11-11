@@ -500,7 +500,7 @@ pipeline {
         SSH_CREDENTIALS_ID = "ssh"  // SSH 로그인 자격 증명 ID
         REMOTE_SERVER = "k11a102.p.ssafy.io"  // 원격 서버 주소
         FRONTEND_DIR = 'frontend'  // 프론트엔드 디렉토리
-        BACKEND_DIR = 'backend'  // 백엔드 디렉토리 (해당 경로에 따라 수정)
+        BACKEND_DIR = 'backend'  // 백엔드 디렉토리
         DOCKER_COMPOSE_FILE = 'docker-compose.yml'  // Docker Compose 파일 경로
     }
 
@@ -521,21 +521,11 @@ pipeline {
         // 2. 코드 체크아웃
         stage('Checkout Code') {
             when {
-                anyOf {
-                    // expression { env.GIT_BRANCH == 'origin/develop' } 
-                    // expression { env.GIT_BRANCH == 'origin/master' }
-                    expression { env.GIT_BRANCH == 'origin/infra-test' }
-                }
+                expression { env.BRANCH_NAME == 'infra-test' }
             }
             steps {
                 script {
-                    if (env.BRANCH_NAME == 'infra-test') {
-                        git branch: 'infra_test', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
-                    // } else if (env.BRANCH_NAME == 'master') {
-                    //     git branch: 'master', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
-                    // } else if (env.BRANCH_NAME == 'develop') {
-                    //     git branch: 'develop', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
-                    }
+                    git branch: 'infra-test', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
                 }
             }
         }
@@ -544,19 +534,15 @@ pipeline {
         stage('List Directory') {
             steps {
                 sh 'ls -l'  // Jenkins 워크스페이스 내 디렉토리 확인
-                sh 'ls -l /var/jenkins_home/workspace/pickingparking/frontend'
-                sh 'ls -l /var/jenkins_home/workspace/pickingparking/backend'
+                sh 'ls -l /var/jenkins_home/workspace/pickingparking/frontend' // 프론트엔드 디렉토리 확인
+                sh 'ls -l /var/jenkins_home/workspace/pickingparking/backend'  // 백엔드 디렉토리 확인
             }
         }
 
         // 4. Docker 이미지 빌드
         stage('Build Docker Images') {
             when {
-                anyOf {
-                    // expression { env.GIT_BRANCH == 'origin/develop' }  
-                    // expression { env.GIT_BRANCH == 'origin/master' }
-                    expression { env.GIT_BRANCH == 'origin/infra-test' }
-                }
+                expression { env.BRANCH_NAME == 'infra-test' }
             }
             steps {
                 script {
@@ -581,11 +567,7 @@ pipeline {
         // 5. 원격 서버에 배포
         stage('Deploy to Remote Server') {
             when {
-                anyOf {
-                    // expression { env.GIT_BRANCH == 'origin/release' }  
-                    // expression { env.GIT_BRANCH == 'origin/master' }  
-                    expression { env.GIT_BRANCH == 'origin/infra-test' }  
-                }
+                expression { env.BRANCH_NAME == 'infra-test' }
             }
             steps {
                 script {
