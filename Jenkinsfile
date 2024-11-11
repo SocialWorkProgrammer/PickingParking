@@ -520,16 +520,16 @@ pipeline {
                     sh 'docker build -t geunwook/frontend:latest /var/jenkins_home/workspace/pickingparking/frontend'
 
                     // 백엔드 디렉토리로 이동하여 Gradle 빌드 실행
-                    dir('/var/jenkins_home/workspace/pickingparking/backend') {
+                    dir('/home/ubuntu/S11P31A102/backend') {
                         sh 'chmod +x gradlew'
                         sh './gradlew build'  // 이제 JAVA_HOME이 설정되어 있어야 함
                     }
 
                     // 빌드된 파일 확인
-                    sh 'ls -l /var/jenkins_home/workspace/pickingparking/backend/build/libs/'
+                    sh 'ls -l /home/ubuntu/S11P31A102/backend/build/libs/'
 
                     // Docker 이미지 빌드
-                    sh 'docker build -t geunwook/backend:latest /var/jenkins_home/workspace/pickingparking/backend'
+                    sh 'docker build -t geunwook/backend:latest /home/ubuntu/S11P31A102/backend'
                 }
             }
         }
