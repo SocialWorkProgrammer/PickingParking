@@ -434,22 +434,22 @@ pipeline {
                     // Flutter Docker 이미지 풀
                     sh "docker pull geunwook/flutter2:latest"
 
-                              // 백엔드 디렉토리로 이동하여 Gradle 빌드 실행
+                    // 백엔드 디렉토리로 이동하여 Gradle 빌드 실행
                     dir('/var/jenkins_home/workspace/a102/backend/pickingparking') {
                         sh 'chmod +x gradlew'
                         sh './gradlew build'
                     }
 
+                    // 빌드된 파일 확인
                     sh 'ls -l /var/jenkins_home/workspace/a102/backend/pickingparking/build/libs/'
 
                     // Docker 이미지 빌드
-                    sh 'docker build -t backend:latest /var/jenkins_home/workspace/a102/backend/pickingparking'
-                    }
-
-                    // Docker 이미지 푸시
-                    sh "docker push geunwook/flutter2:latest"
-                    sh "docker push geunwook/backend:latest"
+                    sh 'docker build -t geunwook/backend:latest /var/jenkins_home/workspace/a102/backend/pickingparking'
                 }
+
+                // Docker 이미지 푸시
+                sh "docker push geunwook/flutter2:latest"
+                sh "docker push geunwook/backend:latest"
             }
         }
 
@@ -462,8 +462,7 @@ pipeline {
                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_1
                             docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}
                             docker pull geunwook/flutter2:latest
-                            docker save backend2:latest | ssh -o StrictHostKeyChecking=no ${REMOTE_SERVER} 'docker load'
-                            // docker pull geunwook/backend:latest
+                            docker pull geunwook/backend:latest
 EOF_1
 
                         // Docker Compose 파일을 원격 서버에 복사
@@ -488,3 +487,4 @@ EOF_2
         }
     }
 }
+
