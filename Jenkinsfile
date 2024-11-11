@@ -1,3 +1,86 @@
+// // // // // pipeline {
+// // // // //     agent any
+
+// // // // //     environment {
+// // // // //         SSH_CREDENTIALS_ID = "ssh"
+// // // // //         REMOTE_SERVER = "k11a102.p.ssafy.io"
+// // // // //         DOCKER_COMPOSE_FILE = 'docker-compose.yml'
+// // // // //         GIT_REPO_URL = 'https://lab.ssafy.com/s11-final/S11P31A102'
+// // // // //         CREDENTIALS_ID = 'jenkins'
+// // // // //         DOCKER_HUB_USERNAME = 'geunwook'
+// // // // //         DOCKER_HUB_PASSWORD = 'az5483az!!'
+// // // // //     }
+
+// // // // //     stages {
+// // // // //         // 1. 현재 빌드가 진행 중인 브랜치 정보 출력
+// // // // //         stage('Print Branch Info') {
+// // // // //             steps {
+// // // // //                 script {
+// // // // //                     echo "Current GIT_BRANCH: ${env.GIT_BRANCH}"
+// // // // //                     def branch = sh(script: "git rev-parse --abbrev-ref HEAD", returnStdout: true).trim()
+// // // // //                     echo "Current branch: ${branch}"
+// // // // //                     echo "REMOTE_SERVER: ${env.REMOTE_SERVER}"
+// // // // //                 }
+// // // // //             }
+// // // // //         }
+
+// // // // //         // 2. 코드 체크아웃
+// // // // //         stage('Checkout') {
+// // // // //             steps {
+// // // // //                 script {
+// // // // //                     git branch: 'infra-test', credentialsId: CREDENTIALS_ID, url: GIT_REPO_URL
+// // // // //                 }
+// // // // //             }
+// // // // //         }
+
+// // // // //         // 3. Docker Hub에서 Flutter 이미지 pull
+// // // // //         stage('Pull Flutter Docker Image') {
+// // // // //             steps {
+// // // // //                 script {
+// // // // //                     // Docker Hub에서 이미지 가져오기
+// // // // //                     sh 'docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}'
+// // // // //                     sh 'docker pull geunwook/flutter2:latest'
+// // // // //                     sh 'docker pull geunwook/backend:latest'
+// // // // //                 }
+// // // // //             }
+// // // // //         }
+
+// // // // //         // 4. 원격 서버에 배포
+// // // // //         stage('Deploy to Remote Server') {
+// // // // //             steps {
+// // // // //                 script {
+// // // // //                     sshagent([SSH_CREDENTIALS_ID]) {
+// // // // //                         sh '''
+// // // // //                         # Docker Hub에서 최신 이미지 pull
+// // // // //                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_1
+// // // // //                             docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}
+// // // // //                             docker pull geunwook/flutter2:latest
+// // // // //                             docker pull geunwook/backend:latest
+// // // // // EOF_1
+
+// // // // //                         # Docker Compose 파일 전송
+// // // // //                         scp -o StrictHostKeyChecking=no ${DOCKER_COMPOSE_FILE} ubuntu@${REMOTE_SERVER}:/home/ubuntu/S11P31A102
+
+// // // // //                         # 원격 서버에서 Docker Compose 실행
+// // // // //                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_2
+// // // // //                             cd /home/ubuntu/S11P31A102
+// // // // //                             docker-compose -f ${DOCKER_COMPOSE_FILE} down
+// // // // //                             docker-compose -f ${DOCKER_COMPOSE_FILE} up -d --build
+// // // // // EOF_2
+// // // // //                         '''
+// // // // //                     }
+// // // // //                 }
+// // // // //             }
+// // // // //         }
+// // // // //     }
+    
+// // // // //     post {
+// // // // //         always {
+// // // // //             // 파이프라인 실행 후 워크스페이스 정리 (불필요한 파일 삭제)
+// // // // //             cleanWs()
+// // // // //         }
+// // // // //     }
+// // // // // }
 // // // // pipeline {
 // // // //     agent any
 
@@ -33,11 +116,31 @@
 // // // //             }
 // // // //         }
 
-// // // //         // 3. Docker Hub에서 Flutter 이미지 pull
-// // // //         stage('Pull Flutter Docker Image') {
+// // // //         // 3. Docker 이미지 빌드 (백엔드 및 프론트엔드)
+// // // //         stage('Build Docker Images') {
 // // // //             steps {
 // // // //                 script {
-// // // //                     // Docker Hub에서 이미지 가져오기
+// // // //                     // 프론트엔드 Docker 이미지 빌드
+// // // //                     sh 'docker build -t geunwook/flutter2:latest -f frontend/Dockerfile.prod .'
+// // // //                     // 백엔드 Docker 이미지 빌드 (Gradle을 사용하여 빌드)
+// // // //                     sh '''
+// // // //                     cd backend/whitebox
+// // // //                     if [ ! -f gradlew ]; then
+// // // //                         echo "gradlew file not found. Generating Gradle Wrapper."
+// // // //                         gradle wrapper
+// // // //                     fi
+// // // //                     chmod +x gradlew
+// // // //                     ./gradlew clean build
+// // // //                     docker build -t geunwook/backend:latest .
+// // // //                     '''
+// // // //                 }
+// // // //             }
+// // // //         }
+
+// // // //         // 4. Docker Hub에서 Flutter 및 백엔드 이미지 pull
+// // // //         stage('Pull Docker Images') {
+// // // //             steps {
+// // // //                 script {
 // // // //                     sh 'docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}'
 // // // //                     sh 'docker pull geunwook/flutter2:latest'
 // // // //                     sh 'docker pull geunwook/backend:latest'
@@ -45,7 +148,7 @@
 // // // //             }
 // // // //         }
 
-// // // //         // 4. 원격 서버에 배포
+// // // //         // 5. 원격 서버에 배포
 // // // //         stage('Deploy to Remote Server') {
 // // // //             steps {
 // // // //                 script {
@@ -116,15 +219,16 @@
 // // //             }
 // // //         }
 
-// // //         // 3. Docker 이미지 빌드 (백엔드 및 프론트엔드)
-// // //         stage('Build Docker Images') {
+// // //         // 3. Docker 이미지 빌드 및 푸시
+// // //         stage('Build and Push Docker Images') {
 // // //             steps {
 // // //                 script {
 // // //                     // 프론트엔드 Docker 이미지 빌드
-// // //                     sh 'docker build -t geunwook/flutter2:latest -f frontend/Dockerfile.prod .'
-// // //                     // 백엔드 Docker 이미지 빌드 (Gradle을 사용하여 빌드)
+// // //                     sh 'docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}'
+// // //                     sh 'docker pull geunwook/flutter2:latest'
+// // //                     // 백엔드 Docker 이미지 빌드
 // // //                     sh '''
-// // //                     cd backend/whitebox
+// // //                     cd backend
 // // //                     if [ ! -f gradlew ]; then
 // // //                         echo "gradlew file not found. Generating Gradle Wrapper."
 // // //                         gradle wrapper
@@ -133,22 +237,15 @@
 // // //                     ./gradlew clean build
 // // //                     docker build -t geunwook/backend:latest .
 // // //                     '''
-// // //                 }
-// // //             }
-// // //         }
-
-// // //         // 4. Docker Hub에서 Flutter 및 백엔드 이미지 pull
-// // //         stage('Pull Docker Images') {
-// // //             steps {
-// // //                 script {
+// // //                     // Docker Hub에 푸시
 // // //                     sh 'docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}'
-// // //                     sh 'docker pull geunwook/flutter2:latest'
-// // //                     sh 'docker pull geunwook/backend:latest'
+// // //                     sh 'docker push geunwook/flutter2:latest'
+// // //                     sh 'docker push geunwook/backend:latest'
 // // //                 }
 // // //             }
 // // //         }
 
-// // //         // 5. 원격 서버에 배포
+// // //         // 4. 원격 서버에 배포
 // // //         stage('Deploy to Remote Server') {
 // // //             steps {
 // // //                 script {
@@ -176,7 +273,7 @@
 // // //             }
 // // //         }
 // // //     }
-    
+
 // // //     post {
 // // //         always {
 // // //             // 파이프라인 실행 후 워크스페이스 정리 (불필요한 파일 삭제)
@@ -187,6 +284,11 @@
 // // pipeline {
 // //     agent any
 
+// //     tools {
+// //         // Global Tool Configuration에서 설정한 jdk21을 사용
+// //         jdk ("jdk21")  // jdk21을 사용
+// //     }
+
 // //     environment {
 // //         SSH_CREDENTIALS_ID = "ssh"
 // //         REMOTE_SERVER = "k11a102.p.ssafy.io"
@@ -195,14 +297,14 @@
 // //         CREDENTIALS_ID = 'jenkins'
 // //         DOCKER_HUB_USERNAME = 'geunwook'
 // //         DOCKER_HUB_PASSWORD = 'az5483az!!'
+// //         JAVA_HOME = '/usr/lib/jvm/java-21-openjdk-amd64'  // JAVA_HOME 추가 (JDK 21 경로)
 // //     }
 
 // //     stages {
-// //         // 1. 현재 빌드가 진행 중인 브랜치 정보 출력
 // //         stage('Print Branch Info') {
 // //             steps {
 // //                 script {
-// //                     echo "Current GIT_BRANCH: ${env.GIT_BRANCH}"
+// //                     echo "Current GIT_BRANCH: ${env.BRANCH_NAME}"
 // //                     def branch = sh(script: "git rev-parse --abbrev-ref HEAD", returnStdout: true).trim()
 // //                     echo "Current branch: ${branch}"
 // //                     echo "REMOTE_SERVER: ${env.REMOTE_SERVER}"
@@ -210,7 +312,6 @@
 // //             }
 // //         }
 
-// //         // 2. 코드 체크아웃
 // //         stage('Checkout') {
 // //             steps {
 // //                 script {
@@ -219,53 +320,56 @@
 // //             }
 // //         }
 
-// //         // 3. Docker 이미지 빌드 및 푸시
 // //         stage('Build and Push Docker Images') {
 // //             steps {
 // //                 script {
-// //                     // 프론트엔드 Docker 이미지 빌드
-// //                     sh 'docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}'
-// //                     sh 'docker pull geunwook/flutter2:latest'
-// //                     // 백엔드 Docker 이미지 빌드
-// //                     sh '''
-// //                     cd backend
-// //                     if [ ! -f gradlew ]; then
-// //                         echo "gradlew file not found. Generating Gradle Wrapper."
-// //                         gradle wrapper
-// //                     fi
-// //                     chmod +x gradlew
-// //                     ./gradlew clean build
-// //                     docker build -t geunwook/backend:latest .
-// //                     '''
-// //                     // Docker Hub에 푸시
-// //                     sh 'docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}'
-// //                     sh 'docker push geunwook/flutter2:latest'
-// //                     sh 'docker push geunwook/backend:latest'
+// //                     // Docker Hub 로그인
+// //                     sh "docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}"
+// //                     // Flutter Docker 이미지 풀
+// //                     sh "docker pull geunwook/flutter2:latest"
+
+// //                     // Gradle 빌드 전에 JAVA_HOME을 설정하여 JDK 21 적용
+// //                     withEnv(["JAVA_HOME=${JAVA_HOME}"]) {
+// //                         sh '''
+// //                         cd backend
+// //                         if [ ! -f gradlew ]; then
+// //                             echo "gradlew file not found. Generating Gradle Wrapper."
+// //                             gradle wrapper
+// //                         fi
+// //                         chmod +x gradlew
+// //                         java -version  # Java 버전 확인
+// //                         ./gradlew clean build  # Gradle 빌드
+// //                         docker build -t geunwook/backend:latest .  # Backend Docker 이미지 빌드
+// //                         '''
+// //                     }
+
+// //                     // Docker 이미지 푸시
+// //                     sh "docker push geunwook/flutter2:latest"
+// //                     sh "docker push geunwook/backend:latest"
 // //                 }
 // //             }
 // //         }
 
-// //         // 4. 원격 서버에 배포
 // //         stage('Deploy to Remote Server') {
 // //             steps {
 // //                 script {
 // //                     sshagent([SSH_CREDENTIALS_ID]) {
 // //                         sh '''
-// //                         # Docker Hub에서 최신 이미지 pull
+// //                         # 원격 서버에서 Docker Hub 로그인 및 이미지 풀
 // //                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_1
 // //                             docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}
 // //                             docker pull geunwook/flutter2:latest
 // //                             docker pull geunwook/backend:latest
 // // EOF_1
 
-// //                         # Docker Compose 파일 전송
+// //                         # 원격 서버에 docker-compose 파일 전송
 // //                         scp -o StrictHostKeyChecking=no ${DOCKER_COMPOSE_FILE} ubuntu@${REMOTE_SERVER}:/home/ubuntu/S11P31A102
 
-// //                         # 원격 서버에서 Docker Compose 실행
+// //                         # 원격 서버에서 docker-compose 명령어 실행
 // //                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_2
 // //                             cd /home/ubuntu/S11P31A102
-// //                             docker-compose -f ${DOCKER_COMPOSE_FILE} down
-// //                             docker-compose -f ${DOCKER_COMPOSE_FILE} up -d --build
+// //                             docker-compose -f ${DOCKER_COMPOSE_FILE} down  # 기존 컨테이너 종료
+// //                             docker-compose -f ${DOCKER_COMPOSE_FILE} up -d --build  # 새 컨테이너 빌드 및 실행
 // // EOF_2
 // //                         '''
 // //                     }
@@ -276,11 +380,12 @@
 
 // //     post {
 // //         always {
-// //             // 파이프라인 실행 후 워크스페이스 정리 (불필요한 파일 삭제)
-// //             cleanWs()
+// //             cleanWs()  // 작업 후 워크스페이스 정리
 // //         }
 // //     }
 // // }
+
+
 // pipeline {
 //     agent any
 
@@ -290,14 +395,14 @@
 //     }
 
 //     environment {
-//         SSH_CREDENTIALS_ID = "ssh"
-//         REMOTE_SERVER = "k11a102.p.ssafy.io"
-//         DOCKER_COMPOSE_FILE = 'docker-compose.yml'
-//         GIT_REPO_URL = 'https://lab.ssafy.com/s11-final/S11P31A102'
-//         CREDENTIALS_ID = 'jenkins'
-//         DOCKER_HUB_USERNAME = 'geunwook'
-//         DOCKER_HUB_PASSWORD = 'az5483az!!'
-//         JAVA_HOME = '/usr/lib/jvm/java-21-openjdk-amd64'  // JAVA_HOME 추가 (JDK 21 경로)
+//         SSH_CREDENTIALS_ID = "ssh"  // SSH 로그인 자격 증명 ID
+//         REMOTE_SERVER = "k11a102.p.ssafy.io"  // 원격 서버 주소
+//         DOCKER_COMPOSE_FILE = 'docker-compose.yml'  // Docker Compose 파일 경로
+//         GIT_REPO_URL = 'https://lab.ssafy.com/s11-final/S11P31A102'  // GitLab 저장소 URL
+//         CREDENTIALS_ID = 'jenkins'  // Jenkins 자격 증명 ID
+//         DOCKER_HUB_USERNAME = 'geunwook'  // Docker Hub 사용자 이름
+//         DOCKER_HUB_PASSWORD = 'az5483az!!'  // Docker Hub 비밀번호
+//         JAVA_HOME = '/usr/lib/jvm/java-21-openjdk-amd64'  // JAVA_HOME 환경 변수 (JDK 21 경로)
 //     }
 
 //     stages {
@@ -325,28 +430,26 @@
 //                 script {
 //                     // Docker Hub 로그인
 //                     sh "docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}"
+                    
 //                     // Flutter Docker 이미지 풀
 //                     sh "docker pull geunwook/flutter2:latest"
 
-//                     // Gradle 빌드 전에 JAVA_HOME을 설정하여 JDK 21 적용
-//                     withEnv(["JAVA_HOME=${JAVA_HOME}"]) {
-//                         sh '''
-//                         cd backend
-//                         if [ ! -f gradlew ]; then
-//                             echo "gradlew file not found. Generating Gradle Wrapper."
-//                             gradle wrapper
-//                         fi
-//                         chmod +x gradlew
-//                         java -version  # Java 버전 확인
-//                         ./gradlew clean build  # Gradle 빌드
-//                         docker build -t geunwook/backend:latest .  # Backend Docker 이미지 빌드
-//                         '''
+//                     // 백엔드 디렉토리로 이동하여 Gradle 빌드 실행
+//                     dir('/var/jenkins_home/workspace/a102/backend/pickingparking') {
+//                         sh 'chmod +x gradlew'
+//                         sh './gradlew build'
 //                     }
 
-//                     // Docker 이미지 푸시
-//                     sh "docker push geunwook/flutter2:latest"
-//                     sh "docker push geunwook/backend:latest"
+//                     // 빌드된 파일 확인
+//                     sh 'ls -l /var/jenkins_home/workspace/a102/backend/pickingparking/build/libs/'
+
+//                     // Docker 이미지 빌드
+//                     sh 'docker build -t geunwook/backend:latest /var/jenkins_home/workspace/a102/backend/pickingparking'
 //                 }
+
+//                 // Docker 이미지 푸시
+//                 sh "docker push geunwook/flutter2:latest"
+//                 sh "docker push geunwook/backend:latest"
 //             }
 //         }
 
@@ -354,18 +457,18 @@
 //             steps {
 //                 script {
 //                     sshagent([SSH_CREDENTIALS_ID]) {
+//                         // 원격 서버에서 Docker Hub 로그인 및 이미지 풀
 //                         sh '''
-//                         # 원격 서버에서 Docker Hub 로그인 및 이미지 풀
 //                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_1
 //                             docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}
 //                             docker pull geunwook/flutter2:latest
 //                             docker pull geunwook/backend:latest
 // EOF_1
 
-//                         # 원격 서버에 docker-compose 파일 전송
+//                         // Docker Compose 파일을 원격 서버에 복사
 //                         scp -o StrictHostKeyChecking=no ${DOCKER_COMPOSE_FILE} ubuntu@${REMOTE_SERVER}:/home/ubuntu/S11P31A102
 
-//                         # 원격 서버에서 docker-compose 명령어 실행
+//                         // 원격 서버에서 docker-compose 명령어 실행
 //                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_2
 //                             cd /home/ubuntu/S11P31A102
 //                             docker-compose -f ${DOCKER_COMPOSE_FILE} down  # 기존 컨테이너 종료
@@ -385,95 +488,123 @@
 //     }
 // }
 
-
 pipeline {
-    agent any
+    // Jenkins가 실행될 에이전트 정의
+    agent any  
 
     tools {
-        // Global Tool Configuration에서 설정한 jdk21을 사용
-        jdk ("jdk21")  // jdk21을 사용
+        jdk ("jdk21")  // JDK 21 사용
     }
 
     environment {
         SSH_CREDENTIALS_ID = "ssh"  // SSH 로그인 자격 증명 ID
         REMOTE_SERVER = "k11a102.p.ssafy.io"  // 원격 서버 주소
+        FRONTEND_DIR = 'frontend'  // 프론트엔드 디렉토리
+        BACKEND_DIR = 'backend'  // 백엔드 디렉토리 (해당 경로에 따라 수정)
         DOCKER_COMPOSE_FILE = 'docker-compose.yml'  // Docker Compose 파일 경로
-        GIT_REPO_URL = 'https://lab.ssafy.com/s11-final/S11P31A102'  // GitLab 저장소 URL
-        CREDENTIALS_ID = 'jenkins'  // Jenkins 자격 증명 ID
-        DOCKER_HUB_USERNAME = 'geunwook'  // Docker Hub 사용자 이름
-        DOCKER_HUB_PASSWORD = 'az5483az!!'  // Docker Hub 비밀번호
-        JAVA_HOME = '/usr/lib/jvm/java-21-openjdk-amd64'  // JAVA_HOME 환경 변수 (JDK 21 경로)
     }
 
     stages {
+        // 1. 현재 빌드가 진행 중인 브랜치 정보 출력
         stage('Print Branch Info') {
             steps {
                 script {
-                    echo "Current GIT_BRANCH: ${env.BRANCH_NAME}"
+                    echo "Current GIT_BRANCH: ${env.GIT_BRANCH}"
                     def branch = sh(script: "git rev-parse --abbrev-ref HEAD", returnStdout: true).trim()
                     echo "Current branch: ${branch}"
                     echo "REMOTE_SERVER: ${env.REMOTE_SERVER}"
+                    echo "BRANCH_NAME: ${env.BRANCH_NAME}"
                 }
             }
         }
 
-        stage('Checkout') {
+        // 2. 코드 체크아웃
+        stage('Checkout Code') {
+            when {
+                anyOf {
+                    // expression { env.GIT_BRANCH == 'origin/develop' } 
+                    // expression { env.GIT_BRANCH == 'origin/master' }
+                    expression { env.GIT_BRANCH == 'origin/infra_test' }
+                }
+            }
             steps {
                 script {
-                    git branch: 'infra-test', credentialsId: CREDENTIALS_ID, url: GIT_REPO_URL
+                    if (env.BRANCH_NAME == 'infra_test') {
+                        git branch: 'infra_test', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
+                    } else if (env.BRANCH_NAME == 'master') {
+                        git branch: 'master', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
+                    } else if (env.BRANCH_NAME == 'develop') {
+                        git branch: 'develop', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
+                    }
                 }
             }
         }
 
-        stage('Build and Push Docker Images') {
+        // 3. 디렉토리 리스트 출력
+        stage('List Directory') {
+            steps {
+                sh 'ls -l'  // Jenkins 워크스페이스 내 디렉토리 확인
+                sh 'ls -l /var/jenkins_home/workspace/a102/frontend'
+                sh 'ls -l /var/jenkins_home/workspace/a102/backend'
+            }
+        }
+
+        // 4. Docker 이미지 빌드
+        stage('Build Docker Images') {
+            when {
+                anyOf {
+                    // expression { env.GIT_BRANCH == 'origin/develop' }  
+                    // expression { env.GIT_BRANCH == 'origin/master' }
+                    expression { env.GIT_BRANCH == 'origin/infra_test' }
+                }
+            }
             steps {
                 script {
-                    // Docker Hub 로그인
-                    sh "docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}"
-                    
-                    // Flutter Docker 이미지 풀
-                    sh "docker pull geunwook/flutter2:latest"
+                    // 프론트엔드 Docker 이미지 빌드
+                    sh 'docker build -t geunwook/frontend:latest /var/jenkins_home/workspace/a102/frontend'
 
                     // 백엔드 디렉토리로 이동하여 Gradle 빌드 실행
-                    dir('/var/jenkins_home/workspace/a102/backend/pickingparking') {
+                    dir('/var/jenkins_home/workspace/a102/backend') {
                         sh 'chmod +x gradlew'
                         sh './gradlew build'
                     }
 
                     // 빌드된 파일 확인
-                    sh 'ls -l /var/jenkins_home/workspace/a102/backend/pickingparking/build/libs/'
+                    sh 'ls -l /var/jenkins_home/workspace/a102/backend/build/libs/'
 
                     // Docker 이미지 빌드
-                    sh 'docker build -t geunwook/backend:latest /var/jenkins_home/workspace/a102/backend/pickingparking'
+                    sh 'docker build -t geunwook/backend:latest /var/jenkins_home/workspace/a102/backend'
                 }
-
-                // Docker 이미지 푸시
-                sh "docker push geunwook/flutter2:latest"
-                sh "docker push geunwook/backend:latest"
             }
         }
 
+        // 5. 원격 서버에 배포
         stage('Deploy to Remote Server') {
+            when {
+                anyOf {
+                    expression { env.GIT_BRANCH == 'origin/release' }  
+                    expression { env.GIT_BRANCH == 'origin/master' }  
+                    expression { env.GIT_BRANCH == 'origin/infra_test' }  
+                }
+            }
             steps {
                 script {
                     sshagent([SSH_CREDENTIALS_ID]) {
-                        // 원격 서버에서 Docker Hub 로그인 및 이미지 풀
                         sh '''
-                        ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_1
-                            docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}
-                            docker pull geunwook/flutter2:latest
-                            docker pull geunwook/backend:latest
-EOF_1
+                        # 프론트엔드 이미지를 원격 서버로 전송하고 로드
+                        docker save geunwook/frontend:latest | ssh -o StrictHostKeyChecking=no ${REMOTE_SERVER} 'docker load'
 
-                        // Docker Compose 파일을 원격 서버에 복사
-                        scp -o StrictHostKeyChecking=no ${DOCKER_COMPOSE_FILE} ubuntu@${REMOTE_SERVER}:/home/ubuntu/S11P31A102
+                        # 백엔드 이미지를 원격 서버로 전송하고 로드
+                        docker save geunwook/backend:latest | ssh -o StrictHostKeyChecking=no ${REMOTE_SERVER} 'docker load'
 
-                        // 원격 서버에서 docker-compose 명령어 실행
-                        ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_2
-                            cd /home/ubuntu/S11P31A102
-                            docker-compose -f ${DOCKER_COMPOSE_FILE} down  # 기존 컨테이너 종료
-                            docker-compose -f ${DOCKER_COMPOSE_FILE} up -d --build  # 새 컨테이너 빌드 및 실행
-EOF_2
+                        # Docker Compose 파일을 원격 서버로 전송
+                        scp -o StrictHostKeyChecking=no ${DOCKER_COMPOSE_FILE} ${REMOTE_SERVER}:/home/ubuntu  
+
+                        # 원격 서버에서 Docker Compose로 컨테이너 실행
+                        ssh -o StrictHostKeyChecking=no ${REMOTE_SERVER} << EOF
+                            cd /home/ubuntu
+                            docker-compose -f ${DOCKER_COMPOSE_FILE} up -d  
+EOF
                         '''
                     }
                 }
@@ -481,10 +612,10 @@ EOF_2
         }
     }
 
+    // 6. 작업 완료 후 워크스페이스 정리
     post {
         always {
-            cleanWs()  // 작업 후 워크스페이스 정리
+            cleanWs()  // 파이프라인 실행 후 워크스페이스 정리
         }
     }
 }
-
