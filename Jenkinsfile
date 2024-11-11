@@ -492,7 +492,7 @@ pipeline {
     agent any
 
     tools {
-        jdk("jdk21")
+        jdk "jdk21"  // JDK 21 사용
     }
 
     environment {
@@ -501,22 +501,10 @@ pipeline {
         FRONTEND_DIR = 'frontend'
         BACKEND_DIR = 'backend'
         DOCKER_COMPOSE_FILE = 'docker-compose.yml'
+        JAVA_HOME = "/var/jenkins_home/tools/hudson.model.JDK/jdk21/amazon-corretto-21.0.3.9.1-linux-x64"  // JDK 경로 설정
     }
 
     stages {
-        stage('Print Branch Info') {
-            steps {
-                script {
-                    def branch = sh(script: "git rev-parse --abbrev-ref HEAD", returnStdout: true).trim()
-                    echo "Current GIT_BRANCH: ${env.GIT_BRANCH}"
-                    echo "Current branch: ${branch}"
-                    echo "REMOTE_SERVER: ${env.REMOTE_SERVER}"
-                    echo "BRANCH_NAME: ${branch}"
-                    env.BRANCH_NAME = branch
-                }
-            }
-        }
-
         stage('Checkout Code') {
             steps {
                 script {
@@ -525,22 +513,22 @@ pipeline {
             }
         }
 
-        stage('List Directory') {
-            steps {
-                sh 'ls -l'
-                sh 'ls -l /var/jenkins_home/workspace/pickingparking/frontend'
-                sh 'ls -l /var/jenkins_home/workspace/pickingparking/backend'
-            }
-        }
-
         stage('Build Docker Images') {
             steps {
                 script {
+                    // 프론트엔드 Docker 이미지 빌드
                     sh 'docker build -t geunwook/frontend:latest /var/jenkins_home/workspace/pickingparking/frontend'
+
+                    // 백엔드 디렉토리로 이동하여 Gradle 빌드 실행
                     dir('/var/jenkins_home/workspace/pickingparking/backend') {
                         sh 'chmod +x gradlew'
-                        sh './gradlew build'
+                        sh './gradlew build'  // 이제 JAVA_HOME이 설정되어 있어야 함
                     }
+
+                    // 빌드된 파일 확인
+                    sh 'ls -l /var/jenkins_home/workspace/pickingparking/backend/build/libs/'
+
+                    // Docker 이미지 빌드
                     sh 'docker build -t geunwook/backend:latest /var/jenkins_home/workspace/pickingparking/backend'
                 }
             }
@@ -551,12 +539,19 @@ pipeline {
                 script {
                     sshagent([SSH_CREDENTIALS_ID]) {
                         sh '''
+                        # 프론트엔드 이미지를 원격 서버로 전송하고 로드
                         docker save geunwook/frontend:latest | ssh -o StrictHostKeyChecking=no ${REMOTE_SERVER} 'docker load'
+
+                        # 백엔드 이미지를 원격 서버로 전송하고 로드
                         docker save geunwook/backend:latest | ssh -o StrictHostKeyChecking=no ${REMOTE_SERVER} 'docker load'
-                        scp -o StrictHostKeyChecking=no ${DOCKER_COMPOSE_FILE} ${REMOTE_SERVER}:/home/ubuntu
+
+                        # Docker Compose 파일을 원격 서버로 전송
+                        scp -o StrictHostKeyChecking=no ${DOCKER_COMPOSE_FILE} ${REMOTE_SERVER}:/home/ubuntu  
+
+                        # 원격 서버에서 Docker Compose로 컨테이너 실행
                         ssh -o StrictHostKeyChecking=no ${REMOTE_SERVER} << EOF
                             cd /home/ubuntu
-                            docker-compose -f ${DOCKER_COMPOSE_FILE} up -d
+                            docker-compose -f ${DOCKER_COMPOSE_FILE} up -d  
 EOF
                         '''
                     }
@@ -571,3 +566,4 @@ EOF
         }
     }
 }
+
