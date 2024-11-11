@@ -524,17 +524,17 @@ pipeline {
                 anyOf {
                     // expression { env.GIT_BRANCH == 'origin/develop' } 
                     // expression { env.GIT_BRANCH == 'origin/master' }
-                    expression { env.GIT_BRANCH == 'origin/infra_test' }
+                    expression { env.GIT_BRANCH == 'origin/infra-test' }
                 }
             }
             steps {
                 script {
-                    if (env.BRANCH_NAME == 'infra_test') {
+                    if (env.BRANCH_NAME == 'infra-test') {
                         git branch: 'infra_test', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
-                    } else if (env.BRANCH_NAME == 'master') {
-                        git branch: 'master', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
-                    } else if (env.BRANCH_NAME == 'develop') {
-                        git branch: 'develop', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
+                    // } else if (env.BRANCH_NAME == 'master') {
+                    //     git branch: 'master', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
+                    // } else if (env.BRANCH_NAME == 'develop') {
+                    //     git branch: 'develop', credentialsId: 'jenkins', url: 'https://lab.ssafy.com/s11-final/S11P31A102.git'
                     }
                 }
             }
@@ -544,8 +544,8 @@ pipeline {
         stage('List Directory') {
             steps {
                 sh 'ls -l'  // Jenkins 워크스페이스 내 디렉토리 확인
-                sh 'ls -l /var/jenkins_home/workspace/a102/frontend'
-                sh 'ls -l /var/jenkins_home/workspace/a102/backend'
+                sh 'ls -l /var/jenkins_home/workspace/pickingparking/frontend'
+                sh 'ls -l /var/jenkins_home/workspace/pickingparking/backend'
             }
         }
 
@@ -555,25 +555,25 @@ pipeline {
                 anyOf {
                     // expression { env.GIT_BRANCH == 'origin/develop' }  
                     // expression { env.GIT_BRANCH == 'origin/master' }
-                    expression { env.GIT_BRANCH == 'origin/infra_test' }
+                    expression { env.GIT_BRANCH == 'origin/infra-test' }
                 }
             }
             steps {
                 script {
                     // 프론트엔드 Docker 이미지 빌드
-                    sh 'docker build -t geunwook/frontend:latest /var/jenkins_home/workspace/a102/frontend'
+                    sh 'docker build -t geunwook/frontend:latest /var/jenkins_home/workspace/pickingparking/frontend'
 
                     // 백엔드 디렉토리로 이동하여 Gradle 빌드 실행
-                    dir('/var/jenkins_home/workspace/a102/backend') {
+                    dir('/var/jenkins_home/workspace/pickingparking/backend') {
                         sh 'chmod +x gradlew'
                         sh './gradlew build'
                     }
 
                     // 빌드된 파일 확인
-                    sh 'ls -l /var/jenkins_home/workspace/a102/backend/build/libs/'
+                    sh 'ls -l /var/jenkins_home/workspace/pickingparking/backend/build/libs/'
 
                     // Docker 이미지 빌드
-                    sh 'docker build -t geunwook/backend:latest /var/jenkins_home/workspace/a102/backend'
+                    sh 'docker build -t geunwook/backend:latest /var/jenkins_home/workspace/pickingparking/backend'
                 }
             }
         }
@@ -582,9 +582,9 @@ pipeline {
         stage('Deploy to Remote Server') {
             when {
                 anyOf {
-                    expression { env.GIT_BRANCH == 'origin/release' }  
-                    expression { env.GIT_BRANCH == 'origin/master' }  
-                    expression { env.GIT_BRANCH == 'origin/infra_test' }  
+                    // expression { env.GIT_BRANCH == 'origin/release' }  
+                    // expression { env.GIT_BRANCH == 'origin/master' }  
+                    expression { env.GIT_BRANCH == 'origin/infra-test' }  
                 }
             }
             steps {
