@@ -320,20 +320,22 @@ pipeline {
                 script {
                     sh "docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}"
                     sh "docker pull geunwook/flutter2:latest"
-                    
-                    sh '''
-                    cd backend
-                    if [ ! -f gradlew ]; then
-                        echo "gradlew file not found. Generating Gradle Wrapper."
-                        gradle wrapper
-                    fi
-                    chmod +x gradlew
 
-                    # JAVA_HOME 환경 변수 설정
-                    export JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64
-                    ./gradlew clean build
-                    docker build -t geunwook/backend:latest .
-                    '''
+                    // withEnv로 JAVA_HOME을 설정하여 Gradle 빌드 실행
+                    withEnv(["JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64"]) {
+                        sh '''
+                        cd backend
+                        if [ ! -f gradlew ]; then
+                            echo "gradlew file not found. Generating Gradle Wrapper."
+                            gradle wrapper
+                        fi
+                        chmod +x gradlew
+                        java -version  # Java 버전 확인
+                        ./gradlew clean build
+                        docker build -t geunwook/backend:latest .
+                        '''
+                    }
+
                     sh "docker push geunwook/flutter2:latest"
                     sh "docker push geunwook/backend:latest"
                 }
@@ -371,4 +373,3 @@ EOF_2
         }
     }
 }
-
