@@ -224,7 +224,8 @@ pipeline {
             steps {
                 script {
                     // 프론트엔드 Docker 이미지 빌드
-                    sh 'docker build -t geunwook/flutter2:latest -f frontend/Dockerfile.prod .'
+                    sh 'docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}'
+                    sh 'docker pull geunwook/flutter2:latest'
                     // 백엔드 Docker 이미지 빌드
                     sh '''
                     cd backend/whitebox
