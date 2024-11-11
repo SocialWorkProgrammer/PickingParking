@@ -285,8 +285,8 @@ pipeline {
     agent any
 
     tools {
-        // Global Tool Configuration에서 설정한 jdk 경로 사용
-        jdk "/usr/lib/jvm/java-21-openjdk-amd64"  // JDK 경로 수정
+        // Global Tool Configuration에서 설정한 jdk21을 사용
+        jdk 'jdk21'  // jdk21을 사용
     }
 
     environment {
@@ -380,7 +380,7 @@ EOF_2
 
     post {
         always {
-            cleanWs() 
+            cleanWs()  // 작업 후 워크스페이스 정리
         }
     }
 }
