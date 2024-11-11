@@ -603,7 +603,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 script {
-                    git branch: 'infra-test', credentialsId: CREDENTIALS_ID, url: GIT_REPO_URL
+                    git branch: 'infra-test', credentialsId: SSH_CREDENTIALS_ID, url: GIT_REPO_URL
                 }
             }
         }
