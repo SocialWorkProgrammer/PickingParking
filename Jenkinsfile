@@ -284,6 +284,10 @@
 pipeline {
     agent any
 
+    tools {
+        jdk ("jdk21")
+    }
+    
     environment {
         SSH_CREDENTIALS_ID = "ssh"
         REMOTE_SERVER = "k11a102.p.ssafy.io"
