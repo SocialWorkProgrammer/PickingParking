@@ -285,9 +285,10 @@ pipeline {
     agent any
 
     tools {
-        jdk ("jdk21")
+        // Global Tool Configuration에서 설정한 jdk 경로 사용
+        jdk "/usr/lib/jvm/java-21-openjdk-amd64"  // JDK 경로 수정
     }
-    
+
     environment {
         SSH_CREDENTIALS_ID = "ssh"
         REMOTE_SERVER = "k11a102.p.ssafy.io"
@@ -296,7 +297,7 @@ pipeline {
         CREDENTIALS_ID = 'jenkins'
         DOCKER_HUB_USERNAME = 'geunwook'
         DOCKER_HUB_PASSWORD = 'az5483az!!'
-        JAVA_HOME = '/usr/lib/jvm/java-21-openjdk-amd64'  // JAVA_HOME 추가
+        JAVA_HOME = '/usr/lib/jvm/java-21-openjdk-amd64'  // JAVA_HOME 추가 (JDK 21 경로)
     }
 
     stages {
@@ -322,11 +323,13 @@ pipeline {
         stage('Build and Push Docker Images') {
             steps {
                 script {
+                    // Docker Hub 로그인
                     sh "docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}"
+                    // Flutter Docker 이미지 풀
                     sh "docker pull geunwook/flutter2:latest"
 
-                    // withEnv로 JAVA_HOME을 설정하여 Gradle 빌드 실행
-                    withEnv(["JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64"]) {
+                    // Gradle 빌드 전에 JAVA_HOME을 설정하여 JDK 21 적용
+                    withEnv(["JAVA_HOME=${JAVA_HOME}"]) {
                         sh '''
                         cd backend
                         if [ ! -f gradlew ]; then
@@ -335,11 +338,12 @@ pipeline {
                         fi
                         chmod +x gradlew
                         java -version  # Java 버전 확인
-                        ./gradlew clean build
-                        docker build -t geunwook/backend:latest .
+                        ./gradlew clean build  # Gradle 빌드
+                        docker build -t geunwook/backend:latest .  # Backend Docker 이미지 빌드
                         '''
                     }
 
+                    // Docker 이미지 푸시
                     sh "docker push geunwook/flutter2:latest"
                     sh "docker push geunwook/backend:latest"
                 }
@@ -351,18 +355,21 @@ pipeline {
                 script {
                     sshagent([SSH_CREDENTIALS_ID]) {
                         sh '''
+                        # 원격 서버에서 Docker Hub 로그인 및 이미지 풀
                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_1
                             docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}
                             docker pull geunwook/flutter2:latest
                             docker pull geunwook/backend:latest
 EOF_1
 
+                        # 원격 서버에 docker-compose 파일 전송
                         scp -o StrictHostKeyChecking=no ${DOCKER_COMPOSE_FILE} ubuntu@${REMOTE_SERVER}:/home/ubuntu/S11P31A102
 
+                        # 원격 서버에서 docker-compose 명령어 실행
                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_2
                             cd /home/ubuntu/S11P31A102
-                            docker-compose -f ${DOCKER_COMPOSE_FILE} down
-                            docker-compose -f ${DOCKER_COMPOSE_FILE} up -d --build
+                            docker-compose -f ${DOCKER_COMPOSE_FILE} down  # 기존 컨테이너 종료
+                            docker-compose -f ${DOCKER_COMPOSE_FILE} up -d --build  # 새 컨테이너 빌드 및 실행
 EOF_2
                         '''
                     }
@@ -373,7 +380,7 @@ EOF_2
 
     post {
         always {
-            cleanWs()
+            cleanWs() 
         }
     }
 }
