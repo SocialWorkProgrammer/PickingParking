@@ -583,6 +583,7 @@ pipeline {
         BACKEND_DIR = 'backend'
         DOCKER_COMPOSE_FILE = 'docker-compose.yml'
         JAVA_HOME = "/var/jenkins_home/tools/hudson.model.JDK/jdk21/amazon-corretto-21.0.3.9.1-linux-x64"  // JDK 경로 설정
+        GIT_REPO_URL = 'https://lab.ssafy.com/s11-final/S11P31A102.git'
     }
 
     stages {
