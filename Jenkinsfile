@@ -534,9 +534,6 @@ pipeline {
         }
 
         stage('Build Docker Images') {
-            when {
-                expression { env.BRANCH_NAME == 'infra-test' }
-            }
             steps {
                 script {
                     sh 'docker build -t geunwook/frontend:latest /var/jenkins_home/workspace/pickingparking/frontend'
@@ -550,9 +547,6 @@ pipeline {
         }
 
         stage('Deploy to Remote Server') {
-            when {
-                expression { env.BRANCH_NAME == 'infra-test' }
-            }
             steps {
                 script {
                     sshagent([SSH_CREDENTIALS_ID]) {
