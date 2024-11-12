@@ -687,6 +687,7 @@ pipeline {
         CREDENTIALS_ID = 'jenkins'
         DOCKER_HUB_USERNAME = 'geunwook'
         DOCKER_HUB_PASSWORD = 'az5483az!!'
+        JAVA_HOME = '/usr/lib/jvm/java-21-openjdk-amd64'
     }
 
     stages {
