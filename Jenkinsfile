@@ -627,7 +627,7 @@ pipeline {
                     // 프론트엔드 Docker 이미지 빌드
                     dir(FRONTEND_DIR) {
                         // Dockerfile.prod 사용하도록 명시
-                        sh 'docker build -t frontend:latest -f Dockerfile.prod .'
+                        sh 'docker build -t frontend:latest -f home/ubuntu/S11P31A102/frontend/Dockerfile.prod .'
                     }
 
                     // 백엔드 Docker 이미지 빌드
