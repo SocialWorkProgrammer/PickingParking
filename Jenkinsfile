@@ -1125,7 +1125,7 @@ pipeline {
                     // 프론트엔드 Docker 이미지 빌드
                     dir(FRONTEND_DIR) {
                         // Dockerfile.prod 사용하도록 명시
-                        sh 'docker build -t geunwook/flutter2:latest -f ./frontend/Dockerfile .'
+                        sh 'docker build -t geunwook/flutter2:latest -f Dockerfile .'
                     }
 
                     // 백엔드 Docker 이미지 빌드
