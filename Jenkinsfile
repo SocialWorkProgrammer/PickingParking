@@ -1233,7 +1233,7 @@ pipeline {
                             echo "gradlew file not found. Generating Gradle Wrapper."
                             gradle wrapper
                         fi
-                        ./gradlew clean build --debug
+                        ./gradlew --debug
                         chmod +x gradlew
                         ./gradlew clean build
                         '''
