@@ -716,7 +716,7 @@ pipeline {
             steps {
                 script {
                     dir('/home/ubuntu/S11P31A102/backend') {
-                        sh './gradlew build' // Gradle 빌드 실행
+                        sh '/bin/bash ./gradlew build' // Gradle 빌드 실행
                     }
                 }
             }
