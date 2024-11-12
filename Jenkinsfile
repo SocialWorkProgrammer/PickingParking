@@ -34,9 +34,11 @@ pipeline {
         stage('Build Backend') {
             steps {
                 script {
-                    // 백엔드 빌드
-                    dir('backend') {
-                        sh './gradlew build'
+                    // JAVA_HOME 환경 변수를 설정합니다.
+                    withEnv(["JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64"]) {
+                        dir('backend') {
+                            sh './gradlew build'
+                        }
                     }
                 }
             }
