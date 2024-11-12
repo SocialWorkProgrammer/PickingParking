@@ -1187,7 +1187,7 @@ pipeline {
         DOCKER_HUB_PASSWORD = 'az5483az!!'
         FRONTEND_DIR = 'frontend'
         BACKEND_DIR = 'backend'
-        JAVA_HOME = '/usr/lib/jvm/java-21-openjdk-amd64'
+        JAVA_HOME = '/var/jenkins_home/tools/hudson.model.JDK/jdk21/amazon-corretto-21.0.3.9.1-linux-x64'
         PATH = "${JAVA_HOME}/bin:${env.PATH}"
     }
 
