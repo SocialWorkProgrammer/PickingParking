@@ -581,6 +581,7 @@ pipeline {
         REMOTE_SERVER = "k11a102.p.ssafy.io"
         FRONTEND_DIR = 'frontend'
         BACKEND_DIR = 'backend'
+        CREDENTIALS_ID = 'jenkins'
         DOCKER_COMPOSE_FILE = 'docker-compose.yml'
         JAVA_HOME = "/var/jenkins_home/tools/hudson.model.JDK/jdk21/amazon-corretto-21.0.3.9.1-linux-x64"  // JDK 경로 설정
         GIT_REPO_URL = 'https://lab.ssafy.com/s11-final/S11P31A102.git'
@@ -603,7 +604,7 @@ pipeline {
         stage('Checkout') {
             steps {
                 script {
-                    git branch: 'infra-test', credentialsId: SSH_CREDENTIALS_ID, url: GIT_REPO_URL
+                    git branch: 'infra-test', credentialsId: CREDENTIALS_ID, url: GIT_REPO_URL
                 }
             }
         }
