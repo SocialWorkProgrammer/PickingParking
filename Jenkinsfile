@@ -3,7 +3,7 @@ pipeline {
 
     tools {
         // Global Tool Configuration에서 설정한 jdk21을 사용
-        jdk ("jdk21")  // jdk21을 사용
+        jdk ("java-21-openjdk-amd64")  // jdk21을 사용
     }
 
     environment {
