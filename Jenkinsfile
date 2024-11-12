@@ -1157,7 +1157,7 @@ pipeline {
                         scp -o StrictHostKeyChecking=no ${DOCKER_COMPOSE_FILE} ubuntu@${REMOTE_SERVER}:/home/ubuntu
 
                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF
-                            cd /home/ubuntu
+                            cd /home/ubuntu/S11P31A102
                             docker-compose -f ${DOCKER_COMPOSE_FILE} down
                             docker-compose -f ${DOCKER_COMPOSE_FILE} up -d --build
 EOF
