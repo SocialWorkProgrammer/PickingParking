@@ -688,6 +688,7 @@ pipeline {
         DOCKER_HUB_USERNAME = 'geunwook'
         DOCKER_HUB_PASSWORD = 'az5483az!!'
         JAVA_HOME = '/usr/lib/jvm/java-21-openjdk-amd64'
+        PATH = "${JAVA_HOME}/bin:${PATH}"
     }
 
     stages {
@@ -717,10 +718,8 @@ pipeline {
             steps {
                 script {
                     dir('backend') {
-                        withEnv(['JAVA_HOME=/usr/lib/jvm/temurin-21-jdk-amd64']) {
-                            sh 'chmod +x gradlew'
-                            sh './gradlew build' // Gradle 빌드 실행
-                        }
+                        sh 'chmod +x gradlew'
+                        sh './gradlew build' // Gradle 빌드 실행
                     }
                 }
             }
