@@ -1423,7 +1423,7 @@ pipeline {
         DOCKER_HUB_PASSWORD = 'az5483az!!'
         FRONTEND_DIR = 'frontend'
         BACKEND_DIR = 'backend'
-        JAVA_HOME = '/usr/lib/jvm/java-21-openjdk-amd64'
+        JAVA_HOME = '/usr/lib/jvm/java-21-openjdk-amd64/'
         PATH = "${JAVA_HOME}/bin:${env.PATH}"
     }
 
