@@ -716,8 +716,10 @@ pipeline {
             steps {
                 script {
                     dir('backend') {
-                        sh 'chmod +x gradlew'
-                        sh './gradlew build' // Gradle 빌드 실행
+                        withEnv(['JAVA_HOME=/usr/lib/jvm/temurin-21-jdk-amd64']) {
+                            sh 'chmod +x gradlew'
+                            sh './gradlew build' // Gradle 빌드 실행
+                        }
                     }
                 }
             }
