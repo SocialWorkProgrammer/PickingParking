@@ -716,8 +716,8 @@ pipeline {
             steps {
                 script {
                     dir('/home/ubuntu/S11P31A102/backend') {
-                        sh 'chmod +x /home/ubuntu/S11P31A102/backend/gradlew'
-                        sh '/bin/bash ./gradlew build' // Gradle 빌드 실행
+                        sh 'chmod +x gradlew'
+                        sh './gradlew build' // Gradle 빌드 실행
                     }
                 }
             }
