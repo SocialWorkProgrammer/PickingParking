@@ -14,6 +14,7 @@ pipeline {
         CREDENTIALS_ID = 'jenkins'
         DOCKER_HUB_USERNAME = 'geunwook'
         DOCKER_HUB_PASSWORD = 'az5483az!!'
+        JAVA_HOME = '/opt/java/openjdk'
     }
 
     stages {
@@ -40,11 +41,11 @@ pipeline {
             steps {
                 script {
                     // JAVA_HOME 환경 변수를 설정합니다.
-                    withEnv(["JAVA_HOME=/usr/lib/jvm/java-21-openjdk-amd64"]) {
-                        dir('backend') {
-                            sh './gradlew build'
-                        }
+
+                    dir('backend') {
+                        sh './gradlew build'
                     }
+                    
                 }
             }
         }
