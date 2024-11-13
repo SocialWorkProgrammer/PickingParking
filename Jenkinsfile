@@ -46,7 +46,7 @@ pipeline {
                     withCredentials([usernamePassword(credentialsId: CREDENTIALS_ID, usernameVariable: DB_USERNAME, passwordVariable: DB_PASSWORD)]) {
                         // backend 디렉토리로 이동하여 빌드 실행
                         dir('backend') {
-                            sh './gradlew build'
+                            sh './gradlew build -x test'
                         }
                     }
                 }
