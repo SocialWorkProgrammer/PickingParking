@@ -59,7 +59,7 @@ pipeline {
                     // Docker Hub에서 Flutter 및 Backend 이미지 가져오기
                     sh 'docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}'
                     sh 'docker pull geunwook/flutter2:latest'
-                    sh 'docker pull geunwook/backend2:latest'
+                    sh 'docker pull geunwook/backend3:latest'
                 }
             }
         }
@@ -73,7 +73,7 @@ pipeline {
                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_1
                             docker login -u ${DOCKER_HUB_USERNAME} -p ${DOCKER_HUB_PASSWORD}
                             docker pull geunwook/flutter2:latest
-                            docker pull geunwook/backend2:latest
+                            docker pull geunwook/backend3:latest
 EOF_1
 
                         # Docker Compose 파일 전송

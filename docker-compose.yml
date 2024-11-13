@@ -39,7 +39,7 @@ services:
 
   backend:
     container_name: backend
-    image: geunwook/backend2:latest
+    image: geunwook/backend3:latest
     ports:
       - "8080:8080"
     volumes:
