@@ -43,7 +43,7 @@ pipeline {
             steps {
                 script {
                     // withCredentials를 사용하여 DB 자격 증명 설정
-                    withCredentials([usernamePassword(credentialsId: CREDENTIAL_ID, usernameVariable: DB_USERNAME, passwordVariable: DB_PASSWORD)]) {
+                    withCredentials([usernamePassword(credentialsId: CREDENTIALS_ID, usernameVariable: DB_USERNAME, passwordVariable: DB_PASSWORD)]) {
                         // backend 디렉토리로 이동하여 빌드 실행
                         dir('backend') {
                             sh './gradlew build'
