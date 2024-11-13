@@ -15,6 +15,8 @@ pipeline {
         DOCKER_HUB_USERNAME = 'geunwook'
         DOCKER_HUB_PASSWORD = 'az5483az!!'
         JAVA_HOME = '/opt/java/openjdk'
+        DB_USERNAME = 'ssafy'
+        DB_PASSWORD = 'ilovessafy'
     }
 
     stages {
@@ -40,12 +42,13 @@ pipeline {
         stage('Build Backend') {
             steps {
                 script {
-                    // JAVA_HOME 환경 변수를 설정합니다.
-
-                    dir('backend') {
-                        sh './gradlew build'
+                    // withCredentials를 사용하여 DB 자격 증명 설정
+                    withCredentials([usernamePassword(credentialsId: CREDENTIAL_ID, usernameVariable: DB_USERNAME, passwordVariable: DB_PASSWORD)]) {
+                        // backend 디렉토리로 이동하여 빌드 실행
+                        dir('backend') {
+                            sh './gradlew build'
+                        }
                     }
-                    
                 }
             }
         }
