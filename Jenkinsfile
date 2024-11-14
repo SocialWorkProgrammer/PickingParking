@@ -44,7 +44,7 @@ pipeline {
                 script {
                     // withCredentials를 사용하여 DB 자격 증명 설정
                     withCredentials([usernamePassword(credentialsId: CREDENTIALS_ID, usernameVariable: DB_USERNAME, passwordVariable: DB_PASSWORD)]) {
-                        dir(FRONTEND_DIR) {
+                        dir('frontend') {
                         // Dockerfile.prod 사용하도록 명시
                         sh 'docker build -t geunwook/flutter2:latest .'
                         sh 'docker push geunwook/flutter2:latest'
