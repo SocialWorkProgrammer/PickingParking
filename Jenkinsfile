@@ -39,20 +39,28 @@ pipeline {
             }
         }
 
-        stage('Build Backend') {
+        stage('Build image') {
             steps {
                 script {
                     // withCredentials를 사용하여 DB 자격 증명 설정
                     withCredentials([usernamePassword(credentialsId: CREDENTIALS_ID, usernameVariable: DB_USERNAME, passwordVariable: DB_PASSWORD)]) {
+                        dir(FRONTEND_DIR) {
+                        // Dockerfile.prod 사용하도록 명시
+                        sh 'docker build -t geunwook/flutter2:latest .'
+                        sh 'docker push geunwook/flutter2:latest'
+                    }
+
                         // backend 디렉토리로 이동하여 빌드 실행
                         dir('backend') {
                             sh './gradlew build -x test'
+                            sh 'docker build -t geunwook/backend4:latest .'
+                            sh 'docker push geunwook/backend4:latest'
                         }
                     }
                 }
             }
         }
-
+        
         stage('Pull Docker Images') {
             steps {
                 script {
