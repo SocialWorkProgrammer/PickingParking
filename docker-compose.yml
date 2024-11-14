@@ -45,7 +45,6 @@ services:
     volumes:
       - /usr/bin/ffmpeg:/usr/bin/ffmpeg  
       - /home/ubuntu/upload/temp:/home/ubuntu/upload/temp
-      - ./.env:/app/.env
     networks:
       - backend
       - ssl
