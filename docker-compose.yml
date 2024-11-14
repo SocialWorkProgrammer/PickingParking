@@ -71,7 +71,7 @@ services:
       MYSQL_USER: ssafy
       MYSQL_PASSWORD: ilovessafy
     ports:
-      - "3307:3306"
+      - "3306:3306"
     volumes:
       - mysql-data:/var/lib/mysql
     networks:
