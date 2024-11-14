@@ -59,8 +59,12 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL: "true"
       SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.MySQLDialect
+      AWS_IOT_ENDPOINT: ${AWS_IOT_ENDPOINT}  # 엔드포인트 주소
+      AWS_IOT_CERT_PATH: ${AWS_IOT_CERT_PATH}  # 인증서 경로
+      AWS_IOT_PRIVATE_KEY_PATH: ${AWS_IOT_PRIVATE_KEY_PATH}  # 프라이빗 키 경로
     depends_on:
       - mysql
+
 
   mysql:
     container_name: mysql
