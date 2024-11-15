@@ -45,9 +45,12 @@ services:
     volumes:
       - /usr/bin/ffmpeg:/usr/bin/ffmpeg  
       - /home/ubuntu/upload/temp:/home/ubuntu/upload/temp
+      - ./.env:/.env
     networks:
       - backend
       - ssl
+    env_file:
+      - .env
     environment:
       SPRING_APPLICATION_NAME: PickingParking
       SERVER_ADDRESS: 0.0.0.0
