@@ -39,7 +39,9 @@ services:
 
   backend:
     container_name: backend
-    image: geunwook/backend4:latest
+    build:
+      context: ./backend
+      dockerfile: Dockerfile
     ports:
       - "8080:8080"
     volumes:
@@ -68,6 +70,7 @@ services:
       AWS_CLIENT_ID: ${AWS_CLIENT_ID}
     depends_on:
       - mysql
+
 
 
   mysql:
