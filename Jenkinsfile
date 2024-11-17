@@ -127,7 +127,7 @@ pipeline {
         JAVA_HOME = '/opt/java/openjdk'
         DB_USERNAME = 'ssafy'
         DB_PASSWORD = 'ilovessafy'
-        CERT_PATH = 'backend/src/main/resources/certs/AmazonRootCA1.pem' // 인증서를 저장할 로컬 경로
+        CERT_PATH = 'src/main/resources/certs/AmazonRootCA1.pem' // 인증서를 저장할 로컬 경로
     }
 
     stages {
