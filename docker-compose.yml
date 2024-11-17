@@ -64,8 +64,8 @@ services:
       SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL: "true"
       SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.MySQLDialect
       AWS_IOT_ENDPOINT: ${AWS_IOT_ENDPOINT}
-      AWS_CERT_PATH: ${AWS_CERT_PATH}
-      AWS_KEY_PATH: ${AWS_KEY_PATH}
+      AWS_CERT_PATH: /app/certs/AmazonRootCA1.pem
+      AWS_KEY_PATH: /app/certs/private.key
       AWS_CLIENT_ID: ${AWS_CLIENT_ID}
     depends_on:
       - mysql

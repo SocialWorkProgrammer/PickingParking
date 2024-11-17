@@ -127,7 +127,7 @@ pipeline {
         JAVA_HOME = '/opt/java/openjdk'
         DB_USERNAME = 'ssafy'
         DB_PASSWORD = 'ilovessafy'
-        CERT_PATH = 'src/main/resources/certs/AmazonRootCA1.pem' // 인증서를 저장할 로컬 경로
+        CERT_PATH = 'backend/src/main/resources/certs/AmazonRootCA1.pem' // 인증서를 저장할 로컬 경로
     }
 
     stages {
@@ -182,14 +182,14 @@ pipeline {
                         sh """
                         docker build \
                         --build-arg CERT_FILE=${CERT_PATH} \
-                        -t geunwook/backend4:latest .
+                        -t geunwook/backend4:latest . 
                         """
                         sh 'docker push geunwook/backend4:latest'
                     }
                 }
             }
         }
-        
+
         stage('Pull Docker Images') {
             steps {
                 script {
@@ -234,6 +234,7 @@ EOF_2
         }
     }
 }
+
 
 
 
