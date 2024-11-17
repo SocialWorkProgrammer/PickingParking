@@ -214,7 +214,8 @@ EOF_1
 
                         # Docker Compose 파일 전송
                         scp -o StrictHostKeyChecking=no ${DOCKER_COMPOSE_FILE} ubuntu@${REMOTE_SERVER}:/home/ubuntu/S11P31A102
-
+                        # .env 파일 전송
+                        scp -o StrictHostKeyChecking=no ./.env ubuntu@${REMOTE_SERVER}:/home/ubuntu/S11P31A102
                         # 원격 서버에서 Docker Compose 실행
                         ssh -o StrictHostKeyChecking=no ubuntu@${REMOTE_SERVER} << EOF_2
                             cd /home/ubuntu/S11P31A102
