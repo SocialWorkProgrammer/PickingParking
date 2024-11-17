@@ -131,6 +131,23 @@ pipeline {
     }
 
     stages {
+        stage('Prepare .env File') {
+            steps {
+                script {
+                    // .env 파일에 기록할 내용 정의
+                    def envContent = """
+                    AWS_IOT_ENDPOINT=a33gbanlr1i26p-ats.iot.ap-northeast-2.amazonaws.com
+                    AWS_CLIENT_ID=Backend
+                    AWS_CERT_PATH=src/main/resources/certs/certificate.pem.crt
+                    AWS_KEY_PATH=src/main/resources/certs/private.pem.key
+                    AWS_ROOT_CA_PATH=src/main/resources/certs/AmazonRootCA1.pem
+                    """
+
+                    // .env 파일을 생성하여 저장
+                    writeFile(file: '.env', text: envContent)
+                }
+            }
+        }
         stage('Print Branch Info') {
             steps {
                 script {
