@@ -39,15 +39,19 @@ services:
 
   backend:
     container_name: backend
-    image: geunwook/backend3:latest
+    image: geunwook/backend4:latest
     ports:
       - "8080:8080"
     volumes:
       - /usr/bin/ffmpeg:/usr/bin/ffmpeg  
       - /home/ubuntu/upload/temp:/home/ubuntu/upload/temp
+      - ./.env:/.env
+      - ./backend/src/main/resources/certs:/app/certs
     networks:
       - backend
       - ssl
+    env_file:
+      - .env
     environment:
       SPRING_APPLICATION_NAME: PickingParking
       SERVER_ADDRESS: 0.0.0.0
@@ -59,8 +63,13 @@ services:
       SPRING_JPA_HIBERNATE_DDL_AUTO: update
       SPRING_JPA_PROPERTIES_HIBERNATE_FORMAT_SQL: "true"
       SPRING_JPA_PROPERTIES_HIBERNATE_DIALECT: org.hibernate.dialect.MySQLDialect
+      AWS_IOT_ENDPOINT: ${AWS_IOT_ENDPOINT}
+      AWS_CERT_PATH: /app/certs/AmazonRootCA1.pem
+      AWS_KEY_PATH: /app/certs/private.key
+      AWS_CLIENT_ID: ${AWS_CLIENT_ID}
     depends_on:
       - mysql
+
 
   mysql:
     container_name: mysql
